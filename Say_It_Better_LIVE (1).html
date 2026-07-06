@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Say It Better — BGC Group Agreements</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --blue:#0081C6; --dkblue:#005A8E; --dk2:#003D66;
+  --green:#8DC63F; --dkgrn:#5A8A1F; --ltgrn:#EDF7D6;
+  --ltblue:#E8F4FC; --ink:#1A2733; --mid:#4A5A6A;
+  --border:#D0DDE8; --surf:#F4F7FA; --white:#FFFFFF;
+  --red:#C0392B; --gold:#E8B800;
+}
+html,body { height:100%; width:100%; font-family:'DM Sans',system-ui,sans-serif; font-size:16px; color:var(--ink); background:var(--surf); overflow:hidden; }
+.screen { display:none; flex-direction:column; height:100vh; width:100%; overflow:hidden; }
+.screen.active { display:flex; }
+
+/* TOPBAR */
+.topbar { flex-shrink:0; background:linear-gradient(90deg,var(--dk2),var(--dkblue)); padding:12px 18px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 12px rgba(0,30,70,.3); gap:12px; }
+.topbar-title { font-family:'DM Serif Display',serif; font-size:18px; color:white; white-space:nowrap; }
+.topbar-title em { color:var(--green); font-style:normal; }
+.topbar-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.prog-wrap { display:flex; align-items:center; gap:8px; }
+.prog-label { font-size:12px; color:rgba(255,255,255,.65); font-weight:600; white-space:nowrap; }
+.prog-bar { width:80px; height:5px; background:rgba(255,255,255,.2); border-radius:3px; overflow:hidden; }
+.prog-fill { height:100%; background:var(--green); border-radius:3px; transition:width .4s; }
+.facil-pill { font-size:11px; font-weight:700; padding:3px 9px; border-radius:12px; background:rgba(232,184,0,.15); border:1px solid rgba(232,184,0,.4); color:var(--gold); display:none; white-space:nowrap; }
+.facil-pill.on { display:block; }
+
+/* LIVE INDICATOR */
+.live-dot { display:flex; align-items:center; gap:5px; font-size:11px; font-weight:700; color:var(--green); }
+.live-dot::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--green); animation:pulse 1.5s ease-in-out infinite; display:block; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+
+/* PHRASE SCREEN */
+.phrase-scroll { flex:1; overflow-y:auto; padding:18px 16px 100px; display:flex; flex-direction:column; gap:14px; }
+.phrase-card { background:linear-gradient(135deg,var(--dk2) 0%,#1E3A58 100%); border-radius:14px; padding:20px 20px 16px; box-shadow:0 6px 20px rgba(0,20,50,.25); }
+.phrase-eyebrow { font-size:10px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:8px; }
+.phrase-quote { font-family:'DM Serif Display',serif; font-size:clamp(20px,5vw,26px); color:white; line-height:1.25; margin-bottom:12px; }
+.neg-tag { display:inline-block; background:rgba(192,57,43,.25); border:1px solid rgba(192,57,43,.45); color:#FF8077; border-radius:20px; padding:3px 11px; font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; }
+.context-card { background:var(--ltblue); border-left:3px solid var(--blue); border-radius:0 10px 10px 0; padding:12px 14px; }
+.card-label { font-size:10px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:var(--blue); margin-bottom:5px; }
+.card-body { font-size:13.5px; color:var(--mid); line-height:1.55; }
+.prompts-card { background:var(--white); border:1.5px solid var(--border); border-radius:10px; padding:14px 16px; }
+.prompt-item { font-size:13.5px; color:var(--ink); line-height:1.45; padding-left:16px; position:relative; margin-bottom:8px; }
+.prompt-item:last-child { margin-bottom:0; }
+.prompt-item::before { content:'→'; position:absolute; left:0; color:var(--green); font-weight:700; }
+.submit-card { background:var(--white); border:1.5px solid var(--border); border-radius:12px; padding:16px; }
+.submit-row { display:flex; gap:8px; margin:10px 0 8px; }
+select.group-sel { padding:10px 28px 10px 12px; border-radius:8px; border:1.5px solid var(--border); background:var(--surf); font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; color:var(--ink); flex-shrink:0; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234A5A6A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; }
+select.group-sel:focus { outline:none; border-color:var(--blue); }
+textarea.resp-ta { flex:1; padding:10px 12px; border-radius:8px; border:1.5px solid var(--border); background:var(--surf); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--ink); resize:none; height:72px; transition:border-color .2s; }
+textarea.resp-ta:focus { outline:none; border-color:var(--blue); }
+.submit-actions { display:flex; gap:8px; align-items:center; }
+.btn-submit { padding:11px 22px; border-radius:8px; border:none; background:var(--green); color:var(--dkblue); font-family:'DM Sans',sans-serif; font-size:14px; font-weight:700; cursor:pointer; flex-shrink:0; box-shadow:0 3px 10px rgba(141,198,63,.3); transition:all .18s; }
+.btn-submit:active { transform:scale(.96); background:var(--dkgrn); color:white; }
+.submit-hint { font-size:12px; color:var(--mid); line-height:1.4; }
+
+/* RESPONSES */
+.responses-inline { display:flex; flex-direction:column; gap:8px; }
+.resp-card { background:var(--white); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; gap:10px; align-items:flex-start; transition:all .3s; animation:slideIn .3s ease; }
+@keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+.resp-card.hl { border-color:var(--green); background:var(--ltgrn); }
+.resp-badge { flex-shrink:0; width:34px; height:34px; border-radius:7px; background:var(--ltblue); color:var(--blue); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; transition:all .2s; }
+.resp-card.hl .resp-badge { background:var(--green); color:white; }
+.resp-content { flex:1; min-width:0; }
+.resp-text { font-size:14px; font-weight:600; color:var(--ink); line-height:1.4; margin-bottom:3px; }
+.resp-meta { font-size:11px; color:var(--mid); }
+.resp-btns { display:flex; flex-direction:column; gap:4px; flex-shrink:0; }
+.resp-btn { padding:4px 8px; border-radius:5px; border:1.5px solid var(--border); background:transparent; font-size:11px; font-weight:700; cursor:pointer; color:var(--mid); transition:all .15s; white-space:nowrap; }
+.resp-btn.hl-btn:hover,.resp-btn.hl-btn.on { border-color:var(--green); color:var(--dkgrn); }
+.resp-btn.hl-btn.on { background:var(--ltgrn); }
+.resp-btn.del-btn:hover { border-color:var(--red); color:var(--red); }
+
+/* EMPTY STATE */
+.empty-state { text-align:center; padding:28px 16px; color:var(--mid); }
+.empty-state .ei { font-size:32px; margin-bottom:8px; opacity:.5; }
+.empty-state p { font-size:13px; line-height:1.5; }
+
+/* REVEAL */
+.reveal-card { background:linear-gradient(135deg,var(--dk2),#1E3A58); border-radius:12px; padding:16px; display:none; }
+.reveal-card.on { display:block; }
+.reveal-card .card-label { color:rgba(255,255,255,.45); margin-bottom:10px; }
+.rf-row { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:8px; margin-bottom:7px; }
+.rf-row:last-child { margin-bottom:0; }
+.rf-row.good { background:rgba(141,198,63,.16); border-left:3px solid var(--green); }
+.rf-row.ok   { background:rgba(255,255,255,.05); border-left:3px solid rgba(255,255,255,.18); }
+.rf-badge { flex-shrink:0; font-size:11px; font-weight:800; padding:2px 7px; border-radius:10px; margin-top:2px; }
+.rf-row.good .rf-badge { background:var(--green); color:var(--dkblue); }
+.rf-row.ok   .rf-badge { background:rgba(255,255,255,.12); color:rgba(255,255,255,.6); }
+.rf-txt { font-size:13px; color:rgba(255,255,255,.9); line-height:1.4; }
+.rf-note { font-size:11px; color:rgba(255,255,255,.45); margin-top:3px; }
+.facil-bar { background:var(--white); border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+.facil-row { display:flex; align-items:center; gap:8px; }
+.facil-row label { font-size:13px; color:var(--mid); font-weight:600; cursor:pointer; }
+input[type=checkbox] { cursor:pointer; accent-color:var(--blue); width:16px; height:16px; }
+.reveal-toggle { padding:8px 16px; border-radius:7px; border:1.5px solid var(--gold); background:transparent; color:var(--gold); font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700; cursor:pointer; display:none; transition:all .18s; width:100%; }
+.reveal-toggle.on { display:block; }
+.reveal-toggle:hover { background:var(--gold); color:var(--ink); }
+
+/* BOTTOM NAV */
+.bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:50; background:var(--white); border-top:1.5px solid var(--border); padding:10px 16px 14px; display:flex; gap:10px; align-items:center; box-shadow:0 -4px 16px rgba(0,30,60,.1); }
+.dots-row { display:flex; gap:5px; align-items:center; flex:1; flex-wrap:wrap; }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--border); transition:all .3s; flex-shrink:0; }
+.dot.done { background:var(--green); }
+.dot.cur  { background:var(--blue); width:20px; border-radius:4px; }
+.btn-prev-nav { padding:10px 16px; border-radius:8px; border:1.5px solid var(--border); background:var(--white); color:var(--mid); font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; cursor:pointer; flex-shrink:0; transition:all .18s; }
+.btn-prev-nav:disabled { opacity:.35; cursor:not-allowed; }
+.btn-next-nav { padding:10px 20px; border-radius:8px; border:none; background:var(--blue); color:white; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:700; cursor:pointer; flex-shrink:0; box-shadow:0 3px 12px rgba(0,100,180,.3); transition:all .18s; }
+.btn-next-nav:hover { background:var(--dkblue); }
+
+/* DISCUSSION SCREEN */
+#scr-discuss { background:var(--surf); }
+.discuss-scroll { flex:1; overflow-y:auto; padding:16px 16px 100px; display:flex; flex-direction:column; gap:12px; }
+.discuss-phrase-card { background:linear-gradient(135deg,var(--dk2),#1E3A58); border-radius:12px; padding:16px 18px; }
+.discuss-list { display:flex; flex-direction:column; gap:10px; }
+.discuss-card { background:var(--white); border:2px solid var(--border); border-radius:12px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; transition:all .2s; animation:slideIn .3s ease; }
+.discuss-card.starred { border-color:var(--gold); background:#FFFCEE; }
+.discuss-badge { flex-shrink:0; width:36px; height:36px; border-radius:8px; background:var(--ltblue); color:var(--blue); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; }
+.discuss-card.starred .discuss-badge { background:var(--gold); color:var(--ink); }
+.discuss-text { flex:1; font-size:15px; font-weight:600; color:var(--ink); line-height:1.4; }
+.star-btn { flex-shrink:0; padding:6px 12px; border-radius:7px; border:1.5px solid var(--border); background:transparent; font-size:18px; cursor:pointer; transition:all .18s; }
+.star-btn.on { border-color:var(--gold); background:rgba(232,184,0,.1); }
+.prompts-discuss { background:var(--white); border:1.5px solid var(--border); border-radius:10px; padding:14px 16px; }
+
+/* WRAPUP */
+#scr-wrapup { background:linear-gradient(150deg,var(--dk2) 0%,var(--dkblue) 60%,#0070B0 100%); align-items:center; justify-content:center; text-align:center; padding:28px 20px; overflow-y:auto; }
+.wu-icon { font-size:56px; margin-bottom:10px; }
+.wu-title { font-family:'DM Serif Display',serif; font-size:clamp(26px,7vw,42px); color:white; margin-bottom:8px; }
+.wu-title em { color:var(--green); font-style:normal; }
+.wu-sub { font-size:clamp(13px,3vw,16px); color:rgba(255,255,255,.82); max-width:480px; line-height:1.6; margin-bottom:24px; }
+.wu-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; width:100%; max-width:560px; margin-bottom:24px; }
+.wu-card { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:14px 16px; text-align:left; }
+.wu-card-icon { font-size:20px; margin-bottom:6px; }
+.wu-card-title { font-size:13px; font-weight:700; color:var(--green); margin-bottom:4px; }
+.wu-card-body  { font-size:12px; color:rgba(255,255,255,.72); line-height:1.45; }
+.wu-restart { padding:12px 32px; border:2px solid var(--green); border-radius:50px; background:transparent; color:var(--green); font-family:'DM Sans',sans-serif; font-size:16px; font-weight:700; cursor:pointer; transition:all .2s; }
+.wu-restart:hover { background:var(--green); color:var(--dkblue); }
+
+/* TOAST */
+.toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--dk2); color:white; padding:10px 20px; border-radius:50px; font-size:13px; font-weight:700; z-index:200; pointer-events:none; opacity:0; transition:opacity .3s; white-space:nowrap; }
+.toast.show { opacity:1; }
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- PHRASE SCREEN -->
+<div id="scr-phrase" class="screen active">
+  <div class="topbar">
+    <div class="topbar-title">Say It <em>Better</em></div>
+    <div class="topbar-right">
+      <div class="live-dot">LIVE</div>
+      <div class="prog-wrap">
+        <div class="prog-label" id="prog-label">1 of 12</div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+      </div>
+      <div class="facil-pill" id="facil-pill">Facilitator</div>
+    </div>
+  </div>
+
+  <div class="phrase-scroll" id="phrase-scroll">
+    <div class="phrase-card">
+      <div class="phrase-eyebrow">As kids often write it in group agreements:</div>
+      <div class="phrase-quote" id="phrase-quote"></div>
+      <div class="neg-tag">Negative framing</div>
+    </div>
+    <div class="context-card">
+      <div class="card-label">Why this matters</div>
+      <div class="card-body" id="context-body"></div>
+    </div>
+    <div class="prompts-card">
+      <div class="card-label" style="color:var(--mid);margin-bottom:8px;">Discussion Prompts</div>
+      <div id="prompts-list"></div>
+    </div>
+    <div class="submit-card">
+      <div class="card-label" style="color:var(--mid);">Your Group's Positive Reframe</div>
+      <div class="submit-row">
+        <select class="group-sel" id="group-sel">
+          <option value="">Group…</option>
+          <option>Group A</option><option>Group B</option><option>Group C</option>
+          <option>Group D</option><option>Group E</option><option>Group F</option>
+          <option>Individual</option>
+        </select>
+        <textarea class="resp-ta" id="resp-ta" placeholder="How would you reframe this as a positive group agreement?"></textarea>
+      </div>
+      <div class="submit-actions">
+        <button class="btn-submit" id="btn-submit">Submit →</button>
+        <div class="submit-hint">Responses appear live on everyone's screen instantly.</div>
+      </div>
+    </div>
+
+    <!-- LIVE RESPONSES -->
+    <div id="responses-section">
+      <div class="card-label" style="color:var(--mid);margin-bottom:8px;" id="resp-count-label">Live Responses</div>
+      <div class="responses-inline" id="responses-inline">
+        <div class="empty-state">
+          <div class="ei">💬</div>
+          <p>Waiting for responses…<br>Groups submit and they appear here instantly.</p>
+        </div>
+      </div>
+      <button id="btn-discuss" style="display:none;width:100%;margin-top:10px;padding:11px;border-radius:8px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;">Open Group Discussion View →</button>
+    </div>
+
+    <div class="facil-bar">
+      <div class="facil-row">
+        <input type="checkbox" id="facil-check">
+        <label for="facil-check">Facilitator mode — highlight, delete &amp; see example reframes</label>
+      </div>
+      <button class="reveal-toggle" id="reveal-toggle">Show Example Reframes ▾</button>
+    </div>
+    <div class="reveal-card" id="reveal-card">
+      <div class="card-label">Example Reframes — Facilitator Reference</div>
+      <div id="reveal-list"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="dots-row" id="dots-row"></div>
+    <button class="btn-prev-nav" id="btn-prev" disabled>← Prev</button>
+    <button class="btn-next-nav" id="btn-next">Next →</button>
+  </div>
+</div>
+
+<!-- DISCUSSION SCREEN -->
+<div id="scr-discuss" class="screen">
+  <div class="topbar">
+    <div class="topbar-title">Group <em>Discussion</em></div>
+    <div class="topbar-right">
+      <div class="live-dot">LIVE</div>
+      <div class="prog-label" id="disc-phrase-num" style="color:rgba(255,255,255,.7);font-size:12px;"></div>
+    </div>
+  </div>
+  <div class="discuss-scroll" id="discuss-scroll">
+    <div class="discuss-phrase-card">
+      <div class="phrase-eyebrow">Reframing this agreement:</div>
+      <div class="phrase-quote" id="disc-phrase-quote"></div>
+    </div>
+    <div class="card-label" style="color:var(--mid);padding:0 2px;">All Submissions — Tap ⭐ to highlight standouts</div>
+    <div class="discuss-list" id="discuss-list"></div>
+    <div class="prompts-discuss">
+      <div class="card-label" style="color:var(--mid);margin-bottom:10px;">Discussion Questions</div>
+      <div class="prompt-item">Does this reframe tell kids what they <em>can</em> do — or does it still focus on what they can't?</div>
+      <div class="prompt-item">Is the original expectation still clear, or has it been watered down?</div>
+      <div class="prompt-item">Would a member feel ownership over this — or does it still sound like a rule handed down by an adult?</div>
+      <div class="prompt-item">Which version builds the relationship? Which one just manages behavior?</div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div style="flex:1;font-size:13px;color:var(--mid);font-weight:600;">Star the strongest reframe, then go back.</div>
+    <button class="btn-next-nav" id="btn-disc-close">← Back</button>
+  </div>
+</div>
+
+<!-- WRAPUP SCREEN -->
+<div id="scr-wrapup" class="screen">
+  <div class="wu-icon">🤝</div>
+  <div class="wu-title">Agreements <em>Built Together</em></div>
+  <div class="wu-sub">You just did what we ask our kids to do — reframe the negative into the positive. These aren't just nicer rules. They're the foundation of a group that owns how it operates.</div>
+  <div class="wu-grid">
+    <div class="wu-card"><div class="wu-card-icon">🧠</div><div class="wu-card-title">Neuroplasticity</div><div class="wu-card-body">Positive language builds positive neural pathways — in kids AND in us.</div></div>
+    <div class="wu-card"><div class="wu-card-icon">🤝</div><div class="wu-card-title">Ownership</div><div class="wu-card-body">People take better care of things they help create.</div></div>
+    <div class="wu-card"><div class="wu-card-icon">✅</div><div class="wu-card-title">What TO do</div><div class="wu-card-body">Name the behavior you want — not the one you fear.</div></div>
+    <div class="wu-card"><div class="wu-card-icon">💬</div><div class="wu-card-title">Delivery</div><div class="wu-card-body">The expectation is never the problem. How we say it is.</div></div>
+  </div>
+  <button class="wu-restart" id="wu-restart">Start Over</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, onValue, remove, update, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ── FIREBASE CONFIG ──────────────────────────────────────
+const app = initializeApp({
+  apiKey: "AIzaSyPlaceholderKeyForBGCApp",
+  authDomain: "say-i-9b507.firebaseapp.com",
+  databaseURL: "https://say-i-9b507-default-rtdb.firebaseio.com/",
+  projectId: "say-i-9b507",
+  storageBucket: "say-i-9b507.appspot.com",
+});
+const db = getDatabase(app);
+
+// ── PHRASES DATA ─────────────────────────────────────────
+const PHRASES = [
+  {
+    phrase:"We can't hit or fight each other.",
+    context:"The most common agreement kids write — immediately negative. The expectation (safety and kindness) is right, but the framing sets a tone of distrust before anything has happened.",
+    prompts:["What's the value underneath this rule?","How do you name that value in a way kids actually feel ownership over?"],
+    reframes:[
+      {t:"We keep our hands and our words kind — toward each other and ourselves.",tier:"good",n:"Names the positive behavior AND expands it to include words."},
+      {t:"We treat each other's bodies and feelings with respect.",tier:"good",n:"Dignifying and broad — covers physical and emotional safety."},
+      {t:"We solve problems with words, not hands.",tier:"ok",n:"Specific and actionable — slightly narrow but very clear."},
+      {t:"We keep each other safe.",tier:"ok",n:"Simple and strong, though a little abstract for younger members."},
+    ],
+  },
+  {
+    phrase:"No disrespecting staff or other members.",
+    context:"Said in nearly every group agreement, always negatively. 'No disrespecting' doesn't tell anyone what respect actually looks like — it just names the violation.",
+    prompts:["What does respect actually look like in your program space?","How specific do you need to be for members to understand this?"],
+    reframes:[
+      {t:"We speak to each other and to staff the way we want to be spoken to.",tier:"good",n:"Golden rule framing — personal and reciprocal."},
+      {t:"We listen when others are talking, use kind words, and treat everyone with dignity.",tier:"good",n:"Specific and layered — covers tone, listening, and dignity."},
+      {t:"We show respect through how we talk, listen, and act.",tier:"ok",n:"Clear but could use a concrete example to anchor it."},
+      {t:"We honor each other — members and staff — in everything we say and do.",tier:"ok",n:"Strong value language, though some members may need it unpacked."},
+    ],
+  },
+  {
+    phrase:"Don't touch other people's stuff without asking.",
+    context:"A real and valid expectation — but 'don't touch' sounds accusatory. The underlying value is respect for others' belongings and the practice of asking — a genuinely important life skill.",
+    prompts:["What's the life skill embedded in this expectation?","How do you frame it so members feel trusted rather than suspected?"],
+    reframes:[
+      {t:"We ask before we borrow, touch, or use anything that belongs to someone else.",tier:"good",n:"Names the specific action (ask) and positions it as standard practice."},
+      {t:"We respect what belongs to others — hands off unless we have permission.",tier:"good",n:"Clear, dignifying, and connected to the value of respect."},
+      {t:"Other people's belongings stay theirs — we always ask first.",tier:"ok",n:"Simple and direct."},
+      {t:"We take care of shared spaces and respect personal property.",tier:"ok",n:"Broader framing that covers both shared and personal property."},
+    ],
+  },
+  {
+    phrase:"No running or messing around in the building.",
+    context:"A safety rule delivered negatively. 'Messing around' is also vague — members don't know exactly what crosses the line. The expectation is valid; the delivery leaves kids guessing.",
+    prompts:["What specific behaviors make this space safe and focused?","How do you communicate urgency without sounding like a threat?"],
+    reframes:[
+      {t:"We move safely and purposefully — especially in shared spaces like hallways.",tier:"good",n:"'Move purposefully' is dignifying and clear."},
+      {t:"We walk, stay aware of our space, and keep our energy focused for the right moments.",tier:"good",n:"Acknowledges that energy has a place — just not everywhere."},
+      {t:"We keep our movement in check so everyone stays safe.",tier:"ok",n:"Connects the behavior to the reason (safety)."},
+      {t:"In the building, we walk and stay in control of our bodies.",tier:"ok",n:"Specific and actionable."},
+    ],
+  },
+  {
+    phrase:"We can't have our phones out during program.",
+    context:"Phone agreements almost always get written negatively. But phones aren't inherently bad — it's the distraction and disengagement that matters. A positive version names what we value instead.",
+    prompts:["What's the actual concern — the phone, or what the phone displaces?","How do you acknowledge members' worlds while still holding the expectation?"],
+    reframes:[
+      {t:"During program time, we give each other our full presence — phones away unless a staff member says otherwise.",tier:"good",n:"Names the value (presence) and gives staff the authority to make exceptions."},
+      {t:"We invest our attention in the people and activities in front of us — phones stay put during program.",tier:"good",n:"'Invest our attention' is empowering — members are choosing, not just complying."},
+      {t:"Phones stay in pockets during program time — we're present for each other.",tier:"ok",n:"Clear and specific."},
+      {t:"We choose to be here when we're here — phones can wait.",tier:"ok",n:"Strong ownership framing."},
+    ],
+  },
+  {
+    phrase:"Don't interrupt when someone is talking.",
+    context:"Valid and important — but only addresses the negative behavior. The positive version teaches an actual skill: listening. And it can be framed so it applies to everyone, including staff.",
+    prompts:["Is this a rule about silence, or a practice about listening?","How do you make this reciprocal — so it applies to staff too?"],
+    reframes:[
+      {t:"When someone is speaking, we give them the floor — everyone deserves to be heard.",tier:"good",n:"'Deserves to be heard' makes listening an act of respect, not just compliance."},
+      {t:"We practice full listening — hold your thought and space will be made for it.",tier:"good",n:"Acknowledges that members have things to say. Promises space for them."},
+      {t:"One voice at a time — we listen as fully as we want to be listened to.",tier:"ok",n:"Reciprocal and specific."},
+      {t:"We let people finish before we speak.",tier:"ok",n:"Clear and simple."},
+    ],
+  },
+  {
+    phrase:"No putting each other down or talking badly.",
+    context:"Put-downs and dismissive comments damage group culture fast. But 'no putting down' doesn't give members a model for what they should do when they disagree or feel frustrated.",
+    prompts:["What do you want members to DO when they disagree?","How do you build a culture of encouragement, not just a rule against criticism?"],
+    reframes:[
+      {t:"We lift each other up — when we disagree, we do it with respect.",tier:"good",n:"Names both the positive norm AND what to do in the hard moments."},
+      {t:"We build each other up in this space — our words reflect that we're on the same team.",tier:"good",n:"'Same team' is powerful framing for a Club community."},
+      {t:"We speak to each other in ways that build confidence, not tear it down.",tier:"ok",n:"Specific about impact."},
+      {t:"We challenge ideas, not people — and always with kindness.",tier:"ok",n:"Good for older groups."},
+    ],
+  },
+  {
+    phrase:"We can't leave the group without permission.",
+    context:"A supervision and safety expectation — completely valid. But 'can't leave' sounds like containment. The positive version frames it as a shared commitment to the group.",
+    prompts:["What's the real safety concern underneath this rule?","How do you frame this so members feel trusted, not controlled?"],
+    reframes:[
+      {t:"We stay with our group and check in with staff before stepping away — so everyone stays accounted for.",tier:"good",n:"Explains the why and gives the specific action."},
+      {t:"When we need to leave the group, we ask a staff member first — we keep each other safe by staying connected.",tier:"good",n:"'Staying connected' makes this a community value, not just a rule."},
+      {t:"We let a staff member know before we step away from the group.",tier:"ok",n:"Specific and clear."},
+      {t:"We move as a group and check in before going anywhere on our own.",tier:"ok",n:"Good for field trips."},
+    ],
+  },
+  {
+    phrase:"Don't make fun of other people's ideas.",
+    context:"Creative programs depend on psychological safety. This is usually written as a 'don't,' but the positive version teaches something valuable: how to engage with ideas you disagree with.",
+    prompts:["What does it look like to disagree with an idea respectfully?","How do you build a culture where it's safe to be wrong or try something new?"],
+    reframes:[
+      {t:"Every idea gets a fair hearing — we respond with curiosity, not criticism.",tier:"good",n:"'Curiosity not criticism' is a usable phrase members can internalize."},
+      {t:"We treat every idea as worth exploring — even if we disagree, we do it constructively.",tier:"good",n:"Names the behavior (explore) and the standard (constructive)."},
+      {t:"We build on each other's ideas rather than shutting them down.",tier:"ok",n:"Active and collaborative framing."},
+      {t:"In this space, there are no dumb ideas — only ideas we haven't explored yet.",tier:"ok",n:"Memorable framing."},
+    ],
+  },
+  {
+    phrase:"No drama or starting problems.",
+    context:"Often written by older youth who know exactly what they mean — but 'no drama' is vague. It also doesn't give members tools for what to do when conflict arises, which it will.",
+    prompts:["What does 'drama' actually look like — and what do you want members to do instead?","How do you acknowledge that conflict is real while building a standard for handling it well?"],
+    reframes:[
+      {t:"When problems come up, we handle them directly and calmly — with words and staff support if needed.",tier:"good",n:"Conflict is expected — the agreement is about HOW to handle it."},
+      {t:"We choose not to escalate — we come to staff when something is building.",tier:"good",n:"Proactive framing. Teaches early intervention as a skill."},
+      {t:"We stay out of situations that don't involve us, and handle our own issues calmly.",tier:"ok",n:"Two-part and clear."},
+      {t:"We be the bigger person and solve things without making them bigger.",tier:"ok",n:"Language kids actually use — authentic."},
+    ],
+  },
+  {
+    phrase:"We can't be mean or leave people out.",
+    context:"Inclusion and kindness — the heart of Club culture. But 'can't be mean' is vague, and doesn't describe what members should actively do. The positive version names inclusion as something to practice.",
+    prompts:["What does active inclusion look like in your program?","How do you make kindness feel like a strength, not just an expectation?"],
+    reframes:[
+      {t:"We actively include — if someone looks like they're on the outside, we bring them in.",tier:"good",n:"'Actively include' makes inclusion a practice, not a passive standard."},
+      {t:"In this group, everyone belongs — we look out for each other and make sure no one is left on the edges.",tier:"good",n:"'Belongs' is powerful identity language."},
+      {t:"We notice when someone is left out and do something about it.",tier:"ok",n:"Action-oriented — turns inclusion into a responsibility."},
+      {t:"We treat everyone in this group as a full member of our team.",tier:"ok",n:"'Full member' is dignifying and clear."},
+    ],
+  },
+  {
+    phrase:"Don't talk back to staff.",
+    context:"Often written by staff — not members — and it shows. 'Talk back' shuts down communication rather than shaping it. The underlying expectation (respectful communication, even in disagreement) is valid.",
+    prompts:["What's the difference between talking back and advocating for yourself respectfully?","How do you hold the expectation of respect while also modeling that members' voices matter?"],
+    reframes:[
+      {t:"We share disagreements calmly and respectfully — staff and members both agree to hear each other out.",tier:"good",n:"Makes it reciprocal — staff are agreeing to something too."},
+      {t:"When we disagree with a decision, we say so calmly and at the right time.",tier:"good",n:"Specific about when and how — gives members an actual tool."},
+      {t:"We express concerns with respect — voices stay calm even when we're frustrated.",tier:"ok",n:"Acknowledges frustration as real and valid."},
+      {t:"We trust that staff will hear us — and we bring our concerns in a way that makes it easy to listen.",tier:"ok",n:"Models the cooperative dynamic well."},
+    ],
+  },
+];
+
+// ── STATE ────────────────────────────────────────────────
+let cur = 0;
+let facilMode = false;
+let currentListener = null;
+
+// ── ELEMENTS ─────────────────────────────────────────────
+const phraseQ      = document.getElementById('phrase-quote');
+const ctxBody      = document.getElementById('context-body');
+const promptsList  = document.getElementById('prompts-list');
+const progFill     = document.getElementById('prog-fill');
+const progLabel    = document.getElementById('prog-label');
+const dotsRow      = document.getElementById('dots-row');
+const btnPrev      = document.getElementById('btn-prev');
+const btnNext      = document.getElementById('btn-next');
+const groupSel     = document.getElementById('group-sel');
+const respTa       = document.getElementById('resp-ta');
+const btnSubmit    = document.getElementById('btn-submit');
+const respInline   = document.getElementById('responses-inline');
+const respCountLbl = document.getElementById('resp-count-label');
+const btnDiscuss   = document.getElementById('btn-discuss');
+const facilCheck   = document.getElementById('facil-check');
+const revealToggle = document.getElementById('reveal-toggle');
+const revealCard   = document.getElementById('reveal-card');
+const revealList   = document.getElementById('reveal-list');
+const facilPill    = document.getElementById('facil-pill');
+const toastEl      = document.getElementById('toast');
+
+// ── HELPERS ──────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showToast(msg, ms=2000) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+
+function dbRef(phraseIdx) {
+  return ref(db, `responses/phrase_${phraseIdx}`);
+}
+
+// ── RENDER PHRASE ─────────────────────────────────────────
+function render() {
+  const p = PHRASES[cur];
+  phraseQ.textContent = '\u201C' + p.phrase + '\u201D';
+  ctxBody.textContent = p.context;
+  promptsList.innerHTML = '';
+  p.prompts.forEach(q => {
+    const d = document.createElement('div');
+    d.className = 'prompt-item'; d.textContent = q;
+    promptsList.appendChild(d);
+  });
+  progLabel.textContent = (cur+1) + ' of ' + PHRASES.length;
+  progFill.style.width = ((cur+1)/PHRASES.length*100) + '%';
+  btnPrev.disabled = cur === 0;
+  btnNext.textContent = cur === PHRASES.length-1 ? 'Finish →' : 'Next →';
+  renderDots();
+  revealCard.classList.remove('on');
+  revealToggle.textContent = 'Show Example Reframes ▾';
+  document.getElementById('phrase-scroll').scrollTop = 0;
+  subscribeToResponses(cur);
+}
+
+// ── DOTS ─────────────────────────────────────────────────
+function renderDots() {
+  dotsRow.innerHTML = '';
+  PHRASES.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===cur ? ' cur' : '');
+    dotsRow.appendChild(d);
+  });
+}
+
+// ── FIREBASE: SUBSCRIBE TO LIVE RESPONSES ────────────────
+function subscribeToResponses(phraseIdx) {
+  // Detach previous listener
+  if (currentListener) { currentListener(); currentListener = null; }
+
+  const r = dbRef(phraseIdx);
+  currentListener = onValue(r, (snapshot) => {
+    const data = snapshot.val();
+    renderResponses(data);
+  });
+}
+
+// ── RENDER LIVE RESPONSES ────────────────────────────────
+function renderResponses(data) {
+  respInline.innerHTML = '';
+  btnDiscuss.style.display = 'none';
+
+  if (!data) {
+    respCountLbl.textContent = 'Live Responses';
+    respInline.innerHTML = `<div class="empty-state"><div class="ei">💬</div><p>Waiting for responses…<br>Groups submit and they appear here instantly.</p></div>`;
+    return;
+  }
+
+  const entries = Object.entries(data);
+  respCountLbl.textContent = entries.length + (entries.length===1 ? ' Response' : ' Responses') + ' — Live';
+
+  entries.forEach(([key, r]) => {
+    const card = document.createElement('div');
+    card.className = 'resp-card' + (r.hl ? ' hl' : '');
+
+    const badge = document.createElement('div');
+    badge.className = 'resp-badge';
+    badge.textContent = r.group ? r.group.replace('Group ', '') : '–';
+
+    const content = document.createElement('div');
+    content.className = 'resp-content';
+    const txt = document.createElement('div'); txt.className='resp-text'; txt.textContent=r.text;
+    const meta = document.createElement('div'); meta.className='resp-meta';
+    meta.textContent = (r.group||'Anonymous') + ' · Agreement ' + (cur+1);
+    content.appendChild(txt); content.appendChild(meta);
+    card.appendChild(badge); card.appendChild(content);
+
+    if (facilMode) {
+      const btns = document.createElement('div'); btns.className='resp-btns';
+      const hlBtn = document.createElement('button');
+      hlBtn.className = 'resp-btn hl-btn' + (r.hl ? ' on' : '');
+      hlBtn.textContent = r.hl ? '★' : '☆';
+      hlBtn.addEventListener('click', () => {
+        update(ref(db, `responses/phrase_${cur}/${key}`), { hl: !r.hl });
+      });
+      const delBtn = document.createElement('button');
+      delBtn.className = 'resp-btn del-btn'; delBtn.textContent = '✕';
+      delBtn.addEventListener('click', () => {
+        remove(ref(db, `responses/phrase_${cur}/${key}`));
+      });
+      btns.appendChild(hlBtn); btns.appendChild(delBtn);
+      card.appendChild(btns);
+    }
+
+    respInline.appendChild(card);
+  });
+
+  if (entries.length >= 2) btnDiscuss.style.display = 'block';
+  setTimeout(() => respInline.scrollIntoView({behavior:'smooth',block:'nearest'}), 100);
+}
+
+// ── SUBMIT ───────────────────────────────────────────────
+btnSubmit.addEventListener('click', () => {
+  const text = respTa.value.trim();
+  const group = groupSel.value;
+  if (!text) {
+    respTa.style.borderColor = 'var(--red)';
+    setTimeout(() => respTa.style.borderColor='', 800);
+    respTa.focus(); return;
+  }
+  push(dbRef(cur), { group, text, hl: false, ts: Date.now() })
+    .then(() => {
+      respTa.value = '';
+      respTa.style.borderColor = 'var(--green)';
+      setTimeout(() => respTa.style.borderColor='', 700);
+      showToast('✓ Submitted! Everyone can see it now.');
+    })
+    .catch(err => {
+      showToast('⚠️ Error — check connection');
+      console.error(err);
+    });
+});
+
+respTa.addEventListener('keydown', e => {
+  if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); btnSubmit.click(); }
+});
+
+// ── DISCUSSION VIEW ──────────────────────────────────────
+btnDiscuss.addEventListener('click', openDiscussion);
+
+function openDiscussion() {
+  const p = PHRASES[cur];
+  document.getElementById('disc-phrase-quote').textContent = '\u201C' + p.phrase + '\u201D';
+  document.getElementById('disc-phrase-num').textContent = 'Agreement ' + (cur+1) + ' of ' + PHRASES.length;
+
+  const list = document.getElementById('discuss-list');
+  list.innerHTML = '';
+
+  // Subscribe live in discussion view too
+  onValue(dbRef(cur), (snapshot) => {
+    list.innerHTML = '';
+    const data = snapshot.val();
+    if (!data) {
+      list.innerHTML = '<div class="empty-state"><div class="ei">💬</div><p>No responses yet.</p></div>';
+      return;
+    }
+    Object.entries(data).forEach(([key, r]) => {
+      const card = document.createElement('div');
+      card.className = 'discuss-card' + (r.hl ? ' starred' : '');
+      const badge = document.createElement('div');
+      badge.className = 'discuss-badge';
+      badge.textContent = r.group ? r.group.replace('Group ', '') : '–';
+      const text = document.createElement('div');
+      text.className = 'discuss-text';
+      text.textContent = '\u201C' + r.text + '\u201D';
+      const starBtn = document.createElement('button');
+      starBtn.className = 'star-btn' + (r.hl ? ' on' : '');
+      starBtn.textContent = r.hl ? '★' : '☆';
+      starBtn.addEventListener('click', () => {
+        update(ref(db, `responses/phrase_${cur}/${key}`), { hl: !r.hl });
+      });
+      card.appendChild(badge); card.appendChild(text); card.appendChild(starBtn);
+      list.appendChild(card);
+    });
+  }, { onlyOnce: false });
+
+  document.getElementById('discuss-scroll').scrollTop = 0;
+  showScreen('scr-discuss');
+}
+
+document.getElementById('btn-disc-close').addEventListener('click', () => showScreen('scr-phrase'));
+
+// ── NAV ──────────────────────────────────────────────────
+btnNext.addEventListener('click', () => {
+  if (cur === PHRASES.length-1) { showScreen('scr-wrapup'); return; }
+  cur++; render();
+});
+btnPrev.addEventListener('click', () => { if (cur > 0) { cur--; render(); } });
+
+// ── FACILITATOR MODE ─────────────────────────────────────
+facilCheck.addEventListener('change', () => {
+  facilMode = facilCheck.checked;
+  facilPill.className = facilMode ? 'facil-pill on' : 'facil-pill';
+  revealToggle.className = facilMode ? 'reveal-toggle on' : 'reveal-toggle';
+  // Re-render with current data
+  const r = dbRef(cur);
+  onValue(r, (snap) => renderResponses(snap.val()), { onlyOnce: true });
+});
+
+revealToggle.addEventListener('click', () => {
+  const showing = revealCard.classList.contains('on');
+  if (showing) {
+    revealCard.classList.remove('on');
+    revealToggle.textContent = 'Show Example Reframes ▾';
+  } else {
+    revealList.innerHTML = '';
+    PHRASES[cur].reframes.forEach(rf => {
+      const row = document.createElement('div'); row.className='rf-row '+rf.tier;
+      const badge = document.createElement('div'); badge.className='rf-badge';
+      badge.textContent = rf.tier==='good' ? '★ Strong' : '◎ OK';
+      const right = document.createElement('div');
+      const t = document.createElement('div'); t.className='rf-txt'; t.textContent='\u201C'+rf.t+'\u201D';
+      const n = document.createElement('div'); n.className='rf-note'; n.textContent=rf.n;
+      right.appendChild(t); right.appendChild(n);
+      row.appendChild(badge); row.appendChild(right);
+      revealList.appendChild(row);
+    });
+    revealCard.classList.add('on');
+    revealToggle.textContent = 'Hide Example Reframes ▴';
+    setTimeout(() => revealCard.scrollIntoView({behavior:'smooth',block:'nearest'}), 100);
+  }
+});
+
+// ── WRAPUP ───────────────────────────────────────────────
+document.getElementById('wu-restart').addEventListener('click', () => {
+  cur = 0; facilMode = false; facilCheck.checked = false;
+  facilPill.className = 'facil-pill';
+  revealToggle.className = 'reveal-toggle';
+  render(); showScreen('scr-phrase');
+});
+
+// ── INIT ─────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
